@@ -1,0 +1,9 @@
+{
+    "name": "ai-resume-shortlisting-system",
+    "version": "1.0.0",
+    "description": "AI-powered Resume Shortlisting System with Flask and Firebase",
+    "main": "backend/app.py",
+    "scripts": {
+        "dev": "python backend/app.py"
+    }
+}

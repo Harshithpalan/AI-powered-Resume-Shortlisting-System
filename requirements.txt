@@ -1,0 +1,11 @@
+flask
+flask-cors
+nltk
+scikit-learn
+sentence-transformers
+pdfplumber
+docx2txt
+reportlab
+pandas
+matplotlib
+numpy

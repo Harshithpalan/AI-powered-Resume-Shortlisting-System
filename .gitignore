@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Firebase
+backend/serviceAccountKey.json
+
+# Project specific
+uploads/
+reports/
+.gemini/
+brain/
+node_modules/
+package-lock.json

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Shortlisting System | HR Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="noise-overlay"></div>
+    <div class="mesh-grid"></div>
+    <div class="particles-container" id="particles"></div>
+
+    <div class="nebula"
+        style="top: -100px; left: -100px; background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);">
+    </div>
+    <div class="nebula"
+        style="bottom: -100px; right: -100px; background: radial-gradient(circle, var(--secondary-glow) 0%, transparent 70%);">
+    </div>
+
+    <div class="container">
+        <!-- Auth Screen -->
+        <div id="login-screen" class="card fade-in">
+            <div class="logo" style="justify-content: center; margin-bottom: 2.75rem; font-size: 2.25rem;">HR CORE AI
+            </div>
+            <h2 id="auth-title">HR Admin Login</h2>
+            <form id="auth-form">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="hr@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn" id="auth-submit-btn">
+                    <span>Sign In</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14m-7-7 7 7-7 7" />
+                    </svg>
+                </button>
+            </form>
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <a href="#" id="auth-toggle">Don't have an account? Sign Up</a>
+            </div>
+            <p id="login-error"
+                style="color: var(--accent-red); font-size: 0.85rem; margin-top: 1.5rem; text-align: center; background: rgba(239, 68, 68, 0.1); padding: 0.75rem; border-radius: 0.5rem; border: 1px solid rgba(239, 68, 68, 0.2);"
+                class="hidden"></p>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboard-screen" class="hidden">
+            <header>
+                <div class="logo">HR CORE AI</div>
+                <div style="display: flex; gap: 1.5rem; align-items: center;">
+                    <div style="text-align: right;">
+                        <div id="user-display" style="font-size: 0.95rem; font-weight: 600; color: #fff;"></div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">HR Administrator</div>
+                    </div>
+                    <button id="logout-btn" class="btn btn-outline"
+                        style="padding: 0.65rem 1.5rem; width: auto; font-size: 0.85rem;">Logout</button>
+                </div>
+            </header>
+
+            <div class="grid">
+                <!-- Sidebar: Configuration -->
+                <aside class="stagger-1">
+                    <div class="card" style="position: sticky; top: 2rem;">
+                        <h2>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" style="color: var(--primary)">
+                                <path d="M12 20h9" />
+                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                            </svg>
+                            Analysis Settings
+                        </h2>
+                        <form id="shortlist-form">
+                            <div class="form-group">
+                                <label>Job Description</label>
+                                <textarea id="job-desc" rows="11" placeholder="Paste the detailed requirements here..."
+                                    required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Candidate Resumes</label>
+                                <div class="upload-area" id="drop-zone">
+                                    <div class="scanning-line" id="scanning-line"></div>
+                                    <input type="file" id="resume-input" multiple accept=".pdf,.docx" class="hidden">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="17 8 12 3 7 8" />
+                                        <line x1="12" y1="3" x2="12" y2="15" />
+                                    </svg>
+                                    <div id="upload-status"
+                                        style="font-weight: 600; font-size: 1.1rem; color: #fff; margin-bottom: 0.25rem;">
+                                        Deploy Resumes</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-muted);">PDF / DOCX supported
+                                    </div>
+                                    <div id="file-count"
+                                        style="margin-top: 1rem; font-weight: 700; color: var(--secondary);"></div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn" id="analyze-btn">
+                                <span>Execute Precision Scan</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8" />
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </aside>
+
+                <!-- Main Content: Results -->
+                <main class="stagger-2">
+                    <div class="card">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+                            <h2>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" style="color: var(--secondary)">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <line x1="16" y1="13" x2="8" y2="13" />
+                                    <line x1="16" y1="17" x2="8" y2="17" />
+                                    <polyline points="10 9 9 9 8 9" />
+                                </svg>
+                                Intelligence Insights
+                            </h2>
+                            <a id="download-report" class="btn"
+                                style="width: auto; padding: 0.75rem 1.5rem; font-size: 0.9rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);"
+                                href="#" target="_blank">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                                Export Report
+                            </a>
+                        </div>
+
+                        <div id="results-placeholder" class="placeholder-ai">
+                            <div class="pulse-ring"></div>
+                            <div style="position: relative; z-index: 1;">
+                                <div style="font-size: 1.25rem; font-weight: 600; color: #fff; margin-bottom: 0.85rem;">
+                                    Awaiting Data Injection</div>
+                                <div style="max-width: 400px; margin: 0 auto; line-height: 1.6;">Initialize AI scanning
+                                    protocols by providing a job description and candidate profiles to reveal detailed
+                                    intelligence metrics.</div>
+                            </div>
+                        </div>
+
+                        <div id="results-table-container" class="hidden">
+                            <table id="results-table">
+                                <thead>
+                                    <tr>
+                                        <th>Candidate Profile</th>
+                                        <th>Match Accuracy</th>
+                                        <th>Density Index</th>
+                                        <th>Skillset Mapping</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="results-body">
+                                    <!-- Results injected here -->
+                                </tbody>
+                            </table>
+
+                            <div class="chart-container">
+                                <canvas id="performance-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
